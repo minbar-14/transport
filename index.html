@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <title>تقارير لجنة النقل</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b3550">
+<link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#1b3550;--bg:#eef1f5;--line:#d5dde6;--head:#e8eef5;--ink:#1b2733}
@@ -94,23 +96,21 @@ table.two>tbody>tr>td{border:0;padding:0 5px;height:auto;vertical-align:top;widt
 </div>
 
 <script>
-/* ===== الإعدادات ===== */
-const USERS=[
-  {u:'mohammed',p:'M1234m',n:'محمد'},
-  {u:'hassan',p:'M1234m',n:'حسن'},
-  {u:'operations',p:'M1234m',n:'العمليات'},
-  {u:'hisham',p:'M1234m',n:'هشام'},
-  {u:'user5',p:'M1234m',n:'يوزر 5'}
-];
-const FIREBASE_CONFIG={ /* apiKey:"...", authDomain:"...", projectId:"...", appId:"..." */ };
-const DOMAIN='@transport.app';
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD3dRvO4Zho0EE88CxwtNiVStsmdbeAN8E",
+  authDomain: "transport-1448.firebaseapp.com",
+  projectId: "transport-1448",
+  storageBucket: "transport-1448.firebasestorage.app",
+  messagingSenderId: "964695921629",
+  appId: "1:964695921629:web:00eb4825c8b17d5e2d1c34"
+};
 
 const BAS=[['الانطلاق – الأربعين كيلو','b1'],['المنتصف – الديوانية / مفرق الجفل','b2'],['دخول بغداد – بداية سريع اليوسفية','b3'],['بداية التفويج – سريع محمد القاسم','b4'],['وصول الباصات إلى أماكن الوقوف المخصصة لها','b5']];
 const ASF=[['انطلاق الباصات','s1'],['الوصول إلى بغداد','s2'],['بداية التفويج','s3'],['وصول الباصات إلى أماكن الوقوف المخصصة لها','s4']];
 const RET=[['الباصات التي انطلقت بالعودة','r1'],['الباصات التي وصلت إلى البصرة','r2'],['الباصات التي غيّرت مسارها','r3']];
 const RETA=[['الباصات التي انطلقت بالعودة','ra1'],['الباصات التي وصلت إلى وجهتها بسلام','ra2'],['الباصات التي غيّرت مسارها','ra3']];
 
-let S={},D={},REP=null,VIEW=null,user=null,db=null,auth=null,tmr,inArch=false,unsub=null;
+let S={},D={},REP=null,VIEW=null,user=null,db=null,inArch=false,unsub=null;
 const $=id=>document.getElementById(id);
 const fb=!!FIREBASE_CONFIG.apiKey;
 const n=k=>parseFloat(D[k])||0;
@@ -120,13 +120,41 @@ const pct=(k,b)=>n(b)?(n(k)/n(b)*100).toFixed(1).replace(/\.0$/,''):'';
 function show(x){['vLogin','vForm','vReport','vArch'].forEach(i=>$(i).classList.toggle('hide',i!==x));scrollTo(0,0)}
 function loadJs(src){return new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=r;document.head.appendChild(s)})}
 
-/* ===== التخزين ===== */
-async function initFb(){
-  if(!fb||auth)return;
-  const b='https://www.gstatic.com/firebasejs/10.12.2/';
-  await loadJs(b+'firebase-app-compat.js');await loadJs(b+'firebase-auth-compat.js');await loadJs(b+'firebase-firestore-compat.js');
-  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
+async function sha256(str){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
+
+async function initFb(){
+  if(!fb||db)return;
+  const b='https://www.gstatic.com/firebasejs/10.12.2/';
+  await loadJs(b+'firebase-app-compat.js');
+  await loadJs(b+'firebase-firestore-compat.js');
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db=firebase.firestore();
+}
+
+async function verifyUser(username, password){
+  const key=username.trim().toLowerCase();
+  const hash=await sha256(password);
+  if(db){
+    const doc=await db.collection('users').doc(key).get();
+    if(!doc.exists)return null;
+    const data=doc.data();
+    if(data.passHash!==hash)return null;
+    return {id:key,n:data.name||username.trim()};
+  }
+  const localUsers=JSON.parse(localStorage.getItem('tr_users')||'{}');
+  if(!Object.keys(localUsers).length){
+    const defHash=await sha256('M1234m');
+    for(const u of ['mohammed','hassan','operations','hisham','user5'])localUsers[u]={name:u,passHash:defHash};
+    localStorage.setItem('tr_users',JSON.stringify(localUsers));
+  }
+  const rec=localUsers[key];
+  if(!rec||rec.passHash!==hash)return null;
+  return {id:key,n:rec.name||username.trim()};
+}
+
 async function getCurrent(){
   if(db){const d=await db.collection('reports').doc('current').get();return d.exists?d.data():null}
   return JSON.parse(localStorage.getItem('tr_cur')||'null');
@@ -140,21 +168,22 @@ async function saveRec(rec){
   else{localStorage.setItem('tr_cur',JSON.stringify(rec));const a=JSON.parse(localStorage.getItem('tr_arc')||'[]');a.unshift(rec);localStorage.setItem('tr_arc',JSON.stringify(a))}
 }
 
-/* ===== الدخول ===== */
 async function login(){
   const u=$('u').value.trim(),p=$('p').value;$('lerr').textContent='';
+  if(!u||!p){$('lerr').textContent='أدخل اسم المستخدم وكلمة المرور';return}
   try{
-    if(fb){await initFb();const c=await auth.signInWithEmailAndPassword(u+DOMAIN,p);user={id:c.user.uid,n:u}}
-    else{const f=USERS.find(x=>x.u===u.toLowerCase()&&x.p===p);if(!f)throw 0;user={id:f.u,n:f.n}}
-  }catch(e){$('lerr').textContent='اسم المستخدم أو كلمة المرور غير صحيحة';return}
+    if(fb)await initFb();
+    const found=await verifyUser(u,p);
+    if(!found){$('lerr').textContent='اسم المستخدم أو كلمة المرور غير صحيحة';return}
+    user=found;
+  }catch(e){$('lerr').textContent='تعذر الاتصال بقاعدة البيانات';return}
   $('who').textContent='المستخدم: '+user.n;
   try{REP=await getCurrent()}catch(e){REP=null}
   if(db)unsub=db.collection('reports').doc('current').onSnapshot(d=>{REP=d.exists?d.data():null;if(!$('vReport').classList.contains('hide')&&!inArch)showReport(REP,false)},()=>{});
   showReport(REP,false);
 }
-function logout(){if(unsub){unsub();unsub=null}if(auth)auth.signOut();user=null;REP=null;$('p').value='';show('vLogin')}
+function logout(){if(unsub){unsub();unsub=null}user=null;REP=null;$('p').value='';show('vLogin')}
 
-/* ===== نموذج الإدخال ===== */
 function cancelForm(){localStorage.removeItem('trd_'+user.id);showReport(REP,false)}
 function openForm(){
   const dr=localStorage.getItem('trd_'+user.id);
@@ -206,12 +235,11 @@ async function publish(){
   REP=rec;localStorage.removeItem('trd_'+user.id);b.disabled=false;showReport(rec,false);
 }
 
-/* ===== التقرير ===== */
 const tbl=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
 const pt=(a,b)=>a.map(([l,k])=>[l,v(k),v(k)!==''&&n(b)?pct(k,b)+'%':'%']);
 const fmt=ts=>{const d=new Date(ts);return{
-  date:d.toLocaleDateString('ar-IQ',{year:'numeric',month:'2-digit',day:'2-digit',numberingSystem:'latn'}),
-  time:d.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',numberingSystem:'latn'})}};
+  date:d.toLocaleDateString('ar-IQ',{year:'numeric',month:'2-digit',day:'2-digit',numberingSystem:'arab'}),
+  time:d.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',numberingSystem:'arab'})}};
 function render(rec){
   D=rec.data;const f=fmt(rec.ts),tm=f.time;
   const head=t=>`<h1>بسمه تعالى</h1><h1 class="t">لجنة النقل (موكب بغداد ١٤٤٨)</h1><table class="rh"><tr><td>${t}</td><td>التاريخ والوقت: <bdi>${f.date} – ${tm}</bdi></td></tr></table>`;
@@ -246,10 +274,8 @@ function showReport(rec,isArch){
 }
 if(!window.showReportOrig){window.addEventListener('resize',()=>fit())}
 function fit(){$('rep').style.zoom=1}
-// عند غياب تقرير
 const _sr=showReport;showReport=function(rec,a){_sr(rec||{data:{},ts:Date.now(),by:'—',empty:true},a)};
 
-/* ===== الأرشيف ===== */
 async function openArchive(){
   show('vArch');$('archList').innerHTML='جاري التحميل...';
   let a=[];try{a=await getArchive()}catch(e){}
@@ -257,7 +283,6 @@ async function openArchive(){
   $('archList').innerHTML=a.length?a.map((r,i)=>{const f=fmt(r.ts);return`<div class="arow"><div><b>${f.date} – ${f.time}</b><div class="mini">بواسطة ${r.by}</div></div><button class="alt" onclick="showReport(window._arc[${i}],true)">عرض</button></div>`}).join(''):'لا توجد تقارير مؤرشفة بعد.';
 }
 
-/* ===== التنزيل ===== */
 const stamp=()=>{const d=new Date(VIEW.ts),p=x=>String(x).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())};
 async function dlPdf(){
   const el=$('rep');
