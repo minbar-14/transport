@@ -141,7 +141,8 @@ async function verifyUser(username, password){
     const doc=await db.collection('users').doc(key).get();
     if(!doc.exists)return null;
     const data=doc.data();
-    if(data.passHash!==hash)return null;
+    const ok=(data.pass && data.pass===password)||(data.passHash && data.passHash===hash);
+    if(!ok)return null;
     return {id:key,n:data.name||username.trim()};
   }
   const localUsers=JSON.parse(localStorage.getItem('tr_users')||'{}');
