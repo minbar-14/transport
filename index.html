@@ -277,11 +277,21 @@ if(!window.showReportOrig){window.addEventListener('resize',()=>fit())}
 function fit(){$('rep').style.zoom=1}
 const _sr=showReport;showReport=function(rec,a){_sr(rec||{data:{},ts:Date.now(),by:'—',empty:true},a)};
 
+async function delArch(i){
+  const r=window._arc&&window._arc[i];
+  if(!r||!confirm('هل أنت متأكد من حذف هذا التقرير من الأرشيف؟'))return;
+  try{
+    if(db)await db.collection('archive').doc(String(r.ts)).delete();
+    else{const a=JSON.parse(localStorage.getItem('tr_arc')||'[]').filter(x=>x.ts!==r.ts);localStorage.setItem('tr_arc',JSON.stringify(a))}
+    openArchive();
+  }catch(e){alert('تعذر الحذف، تأكد من الاتصال وصلاحيات Firestore')}
+}
+
 async function openArchive(){
   show('vArch');$('archList').innerHTML='جاري التحميل...';
   let a=[];try{a=await getArchive()}catch(e){}
   window._arc=a;
-  $('archList').innerHTML=a.length?a.map((r,i)=>{const f=fmt(r.ts);return`<div class="arow"><div><b>${f.date} – ${f.time}</b><div class="mini">بواسطة ${r.by}</div></div><button class="alt" onclick="showReport(window._arc[${i}],true)">عرض</button></div>`}).join(''):'لا توجد تقارير مؤرشفة بعد.';
+  $('archList').innerHTML=a.length?a.map((r,i)=>{const f=fmt(r.ts);return`<div class="arow"><div><b>${f.date} – ${f.time}</b><div class="mini">بواسطة ${r.by}</div></div><div style="display:flex;gap:6px"><button class="alt" onclick="showReport(window._arc[${i}],true)">عرض</button><button style="background:#b3261e" onclick="delArch(${i})">حذف</button></div></div>`}).join(''):'لا توجد تقارير مؤرشفة بعد.';
 }
 
 const stamp=()=>{const d=new Date(VIEW.ts),p=x=>String(x).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())};
