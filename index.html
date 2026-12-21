@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تقارير لجنة النقل</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1b3550;--bg:#eef1f5;--line:#d5dde6;--head:#e8eef5;--ink:#1b2733}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo',Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+.hide{display:none!important}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px;margin:12px auto;max-width:760px}
+h2{background:var(--navy);color:#fff;margin:18px 0 10px;padding:8px 12px;font-size:16px;border-radius:4px}
+label{display:block;font-size:14px;margin:8px 0 3px}
+input,textarea,select{width:100%;padding:9px;background:#fff;border:1px solid var(--line);border-radius:4px;font:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;align-items:end}
+button{background:var(--navy);color:#fff;border:0;padding:10px 16px;border-radius:4px;font:inherit;font-weight:600;cursor:pointer}
+button.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+button:disabled{opacity:.5}
+.bar{display:flex;justify-content:space-between;align-items:center;max-width:820px;margin:10px auto;padding:0 8px;gap:8px;flex-wrap:wrap}
+.bar>span{display:flex;gap:8px;flex-wrap:wrap}
+.err{color:#b3261e;font-size:14px;min-height:20px}
+.mini{font-size:13px;color:#566}
+.banner{max-width:820px;margin:8px auto;background:#fff6dd;border:1px solid #e6cf8a;padding:8px 12px;border-radius:4px;font-size:14px}
+.arow{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:10px 0;gap:8px}
+#repWrap{overflow-x:auto}
+.rbar{max-width:820px;margin:10px auto;padding:0 8px}
+.rtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px}
+.rtop button{padding:6px 14px;font-size:13px}
+.rmain{width:100%;font-size:16px;padding:13px}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.rgrid button{padding:10px 4px;font-size:14px}
+input,textarea,select{font-size:16px}
+@media(max-width:700px){
+.card{margin:8px;padding:12px}
+.grid{grid-template-columns:1fr}
+.grid3{grid-template-columns:1fr 70px}
+.grid3>div:first-child{grid-column:1/-1}
+.bar button{padding:9px 12px;font-size:14px}
+#rep .page{min-height:0;padding:10px;margin:8px 0}
+#rep table.rh td,#rep table.rh td:last-child{display:block;width:100%;text-align:right}
+#rep table.two,#rep table.two>tbody,#rep table.two>tbody>tr,#rep table.two>tbody>tr>td{display:block;width:100%}
+#rep table.two>tbody>tr>td{padding:0}
+#rep td,#rep th{padding:4px;font-size:11px}
+}
+</style>
+<style id="repcss">
+.page{background:#fff;width:min(210mm,100%);min-height:297mm;margin:12px auto;padding:14mm;border:1px solid #d5dde6;color:#1b3550;font-family:'Cairo',Arial,sans-serif}
+.page h1{text-align:center;font-size:17px;margin:0 0 4px}
+.page h1.t{font-size:20px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#e8eef5;border:1px solid #d5dde6;border-bottom:2px solid #1b3550;padding:6px}
+td{border:1px solid #d5dde6;padding:6px;text-align:center;height:26px}
+td:first-child,th:first-child{text-align:right}
+table.rh{border-bottom:1px solid #1b3550;margin-bottom:12px;font-weight:bold;font-size:14px}
+table.rh td{border:0;padding:0 0 8px;height:auto}
+table.rh td:last-child{text-align:left}
+table.sh{margin-top:12px}
+table.sh td{background:#1b3550;color:#fff;border:0;font-weight:bold;font-size:13px;padding:7px 10px;height:auto;text-align:right}
+table.sh td+td{text-align:left;font-weight:normal;font-size:11px}
+table.two{border:0}
+table.two>tbody>tr>td{border:0;padding:0 5px;height:auto;vertical-align:top;width:50%;text-align:right}
+.ft{font-size:11px;color:#667;margin-top:16px}
+.exp .page{width:210mm;margin:0;border:0;height:296mm;min-height:0;overflow:hidden}
+</style>
+</head>
+<body>
+
+<div id="vLogin" class="card" style="max-width:380px;margin-top:60px">
+  <h1 style="text-align:center;color:var(--navy);font-size:20px">لجنة النقل – موكب بغداد</h1>
+  <label>اسم المستخدم</label><input id="u" autocomplete="username" autocapitalize="none" autocorrect="off">
+  <label>كلمة المرور</label><input id="p" type="password" autocomplete="current-password">
+  <div class="err" id="lerr"></div>
+  <button style="width:100%" onclick="login()">دخول</button>
+</div>
+
+<div id="vForm" class="hide">
+  <div class="bar"><b id="who"></b><button class="alt" id="cancelBtn" onclick="cancelForm()">إلغاء</button></div>
+  <div class="card" id="formBox"></div>
+  <div class="bar"><span class="mini" id="saved"></span><button id="pubBtn" onclick="publish()">حفظ وتحديث التقرير</button></div>
+</div>
+
+<div id="vReport" class="hide">
+  <div class="rbar noprint" id="repBar"></div>
+  <div id="banner" class="banner hide"></div>
+  <div id="repWrap"><div id="rep"></div></div>
+</div>
+
+<div id="vArch" class="hide">
+  <div class="bar"><b>أرشيف التقارير</b><button class="alt" onclick="showReport(REP,false)">رجوع للتقرير</button></div>
+  <div class="card" id="archList"></div>
+</div>
+
+<script>
+/* ===== الإعدادات ===== */
+const USERS=[
+  {u:'mohammed',p:'M1234m',n:'محمد'},
+  {u:'hassan',p:'M1234m',n:'حسن'},
+  {u:'operations',p:'M1234m',n:'العمليات'},
+  {u:'hisham',p:'M1234m',n:'هشام'},
+  {u:'user5',p:'M1234m',n:'يوزر 5'}
+];
+const FIREBASE_CONFIG={ /* apiKey:"...", authDomain:"...", projectId:"...", appId:"..." */ };
+const DOMAIN='@transport.app';
+
+const BAS=[['الانطلاق – الأربعين كيلو','b1'],['المنتصف – الديوانية / مفرق الجفل','b2'],['دخول بغداد – بداية سريع اليوسفية','b3'],['بداية التفويج – سريع محمد القاسم','b4'],['وصول الباصات إلى أماكن الوقوف المخصصة لها','b5']];
+const ASF=[['انطلاق الباصات','s1'],['الوصول إلى بغداد','s2'],['بداية التفويج','s3'],['وصول الباصات إلى أماكن الوقوف المخصصة لها','s4']];
+const RET=[['الباصات التي انطلقت بالعودة','r1'],['الباصات التي وصلت إلى البصرة','r2'],['الباصات التي غيّرت مسارها','r3']];
+const RETA=[['الباصات التي انطلقت بالعودة','ra1'],['الباصات التي وصلت إلى وجهتها بسلام','ra2'],['الباصات التي غيّرت مسارها','ra3']];
+
+let S={},D={},REP=null,VIEW=null,user=null,db=null,auth=null,tmr,inArch=false,unsub=null;
+const $=id=>document.getElementById(id);
+const fb=!!FIREBASE_CONFIG.apiKey;
+const n=k=>parseFloat(D[k])||0;
+const v=k=>D[k]!==undefined&&D[k]!==''?D[k]:'';
+const pct=(k,b)=>n(b)?(n(k)/n(b)*100).toFixed(1).replace(/\.0$/,''):'';
+
+function show(x){['vLogin','vForm','vReport','vArch'].forEach(i=>$(i).classList.toggle('hide',i!==x));scrollTo(0,0)}
+function loadJs(src){return new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=r;document.head.appendChild(s)})}
+
+/* ===== التخزين ===== */
+async function initFb(){
+  if(!fb||auth)return;
+  const b='https://www.gstatic.com/firebasejs/10.12.2/';
+  await loadJs(b+'firebase-app-compat.js');await loadJs(b+'firebase-auth-compat.js');await loadJs(b+'firebase-firestore-compat.js');
+  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
+}
+async function getCurrent(){
+  if(db){const d=await db.collection('reports').doc('current').get();return d.exists?d.data():null}
+  return JSON.parse(localStorage.getItem('tr_cur')||'null');
+}
+async function getArchive(){
+  if(db){const q=await db.collection('archive').orderBy('ts','desc').limit(200).get();return q.docs.map(d=>d.data())}
+  return JSON.parse(localStorage.getItem('tr_arc')||'[]');
+}
+async function saveRec(rec){
+  if(db){await db.collection('reports').doc('current').set(rec);await db.collection('archive').doc(String(rec.ts)).set(rec)}
+  else{localStorage.setItem('tr_cur',JSON.stringify(rec));const a=JSON.parse(localStorage.getItem('tr_arc')||'[]');a.unshift(rec);localStorage.setItem('tr_arc',JSON.stringify(a))}
+}
+
+/* ===== الدخول ===== */
+async function login(){
+  const u=$('u').value.trim(),p=$('p').value;$('lerr').textContent='';
+  try{
+    if(fb){await initFb();const c=await auth.signInWithEmailAndPassword(u+DOMAIN,p);user={id:c.user.uid,n:u}}
+    else{const f=USERS.find(x=>x.u===u.toLowerCase()&&x.p===p);if(!f)throw 0;user={id:f.u,n:f.n}}
+  }catch(e){$('lerr').textContent='اسم المستخدم أو كلمة المرور غير صحيحة';return}
+  $('who').textContent='المستخدم: '+user.n;
+  try{REP=await getCurrent()}catch(e){REP=null}
+  if(db)unsub=db.collection('reports').doc('current').onSnapshot(d=>{REP=d.exists?d.data():null;if(!$('vReport').classList.contains('hide')&&!inArch)showReport(REP,false)},()=>{});
+  showReport(REP,false);
+}
+function logout(){if(unsub){unsub();unsub=null}if(auth)auth.signOut();user=null;REP=null;$('p').value='';show('vLogin')}
+
+/* ===== نموذج الإدخال ===== */
+function cancelForm(){localStorage.removeItem('trd_'+user.id);showReport(REP,false)}
+function openForm(){
+  const dr=localStorage.getItem('trd_'+user.id);
+  S=dr?JSON.parse(dr):(REP?JSON.parse(JSON.stringify(REP.data)):{});
+  $('cancelBtn').classList.remove('hide');
+  $('saved').textContent=dr?'تم استرجاع مسودة غير محفوظة':'';
+  build();show('vForm');
+}
+const I=(k,l)=>`<div><label>${l}</label><input type="number" inputmode="numeric" min="0" data-k="${k}" value="${S[k]??''}"></div>`;
+function build(){
+  const pts=(a,b)=>a.map(([l,k])=>`<div class="grid3"><div>${l}</div>${I(k,'العدد')}<div class="mini" data-pct="${k}" data-base="${b}"></div></div>`).join('');
+  $('formBox').innerHTML=`
+  <h2>الباصات المسجلة في النظام</h2>
+  <div class="grid">${I('reg_b','باصات البصرة')}${I('reg_a','باصات الأصقاع')}</div>
+  <p class="mini">المجموع الكلي المسجل: <b id="tot">0</b></p>
+  <h2>الباصات المنطلقة قبل يوم الخميس</h2>
+  <div class="grid">${I('pre_c','إجمالي الباصات')}${I('pre_p','عدد الأشخاص')}</div>
+  <h2>البصرة</h2><div class="grid">${I('bc','إجمالي الباصات المنطلقة')}${I('bp','إجمالي المعزّبين المنطلقين')}</div>
+  <p class="mini">حركة باصات محافظة البصرة</p>${pts(BAS,'reg_b')}
+  <h2>الأصقاع</h2><div class="grid">${I('ac','إجمالي الباصات المنطلقة')}${I('ap','إجمالي المعزّبين المنطلقين')}</div>
+  <p class="mini">حركة باصات الأصقاع</p>${pts(ASF,'reg_a')}
+  <h2>العودة – البصرة</h2>${pts(RET,'reg_b')}<h2>العودة – الأصقاع</h2>${pts(RETA,'reg_a')}
+  <h2>الحوادث إن وجدت</h2>
+  <div id="accBox"></div><button class="alt" type="button" onclick="addAcc()">+ إضافة حادث</button>
+  <h2>ملاحظات</h2><textarea rows="3" data-k="nt">${S.nt||''}</textarea>`;
+  $('formBox').querySelectorAll('[data-k]').forEach(e=>e.addEventListener('input',()=>{S[e.dataset.k]=e.value;calc();localStorage.setItem('trd_'+user.id,JSON.stringify(S));$('saved').textContent='تم حفظ مسودة'}));
+  calc();drawAcc();
+}
+function calc(){
+  D=S;$('tot').textContent=n('reg_b')+n('reg_a');
+  document.querySelectorAll('[data-pct]').forEach(e=>{const k=e.dataset.pct,b=e.dataset.base;e.textContent=S[k]!==''&&S[k]!=null&&n(b)?pct(k,b)+'%':''});
+}
+const nowHM=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())};
+function saveDraft(){localStorage.setItem('trd_'+user.id,JSON.stringify(S));$('saved').textContent='تم حفظ مسودة'}
+function addAcc(){(S.acc=S.acc||[]).push({t:nowHM(),ty:'',pl:'',st:'قيد المعالجة'});saveDraft();drawAcc()}
+function delAcc(i){S.acc.splice(i,1);saveDraft();drawAcc()}
+function drawAcc(){
+  const a=S.acc||[];
+  $('accBox').innerHTML=a.map((x,i)=>`<div class="card" style="margin:8px 0;max-width:none"><div class="arow" style="border:0;padding:0"><b>حادث ${i+1}</b><button class="alt" type="button" onclick="delAcc(${i})">حذف</button></div>
+  <div class="grid"><div><label>الوقت</label><input type="time" data-a="${i}" data-f="t" value="${x.t}"></div><div><label>الحالة</label><select data-a="${i}" data-f="st">${['قيد المعالجة','تمت المعالجة'].map(o=>`<option${o===x.st?' selected':''}>${o}</option>`).join('')}</select></div></div>
+  <label>نوع الحادث</label><input data-a="${i}" data-f="ty" value="${x.ty.replace(/"/g,'&quot;')}">
+  <label>المكان</label><input data-a="${i}" data-f="pl" value="${x.pl.replace(/"/g,'&quot;')}"></div>`).join('')||'<p class="mini">لا توجد حوادث مسجلة.</p>';
+  $('accBox').querySelectorAll('[data-a]').forEach(e=>e.addEventListener('input',()=>{S.acc[e.dataset.a][e.dataset.f]=e.value;saveDraft()}));
+}
+async function publish(){
+  const b=$('pubBtn');b.disabled=true;
+  const rec={data:JSON.parse(JSON.stringify(S)),ts:Date.now(),by:user.n};
+  try{await saveRec(rec)}catch(e){alert('تعذر الحفظ، تأكد من الاتصال وصلاحيات Firestore');b.disabled=false;return}
+  REP=rec;localStorage.removeItem('trd_'+user.id);b.disabled=false;showReport(rec,false);
+}
+
+/* ===== التقرير ===== */
+const tbl=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const pt=(a,b)=>a.map(([l,k])=>[l,v(k),v(k)!==''&&n(b)?pct(k,b)+'%':'%']);
+const fmt=ts=>{const d=new Date(ts);return{
+  date:d.toLocaleDateString('ar-IQ',{year:'numeric',month:'2-digit',day:'2-digit',numberingSystem:'latn'}),
+  time:d.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',numberingSystem:'latn'})}};
+function render(rec){
+  D=rec.data;const f=fmt(rec.ts),tm=f.time;
+  const head=t=>`<h1>بسمه تعالى</h1><h1 class="t">لجنة النقل (موكب بغداد ١٤٤٨)</h1><table class="rh"><tr><td>${t}</td><td>التاريخ والوقت: <bdi>${f.date} – ${tm}</bdi></td></tr></table>`;
+  const sh=(t,time=true)=>`<table class="sh"><tr><td>${t}</td>${time?`<td>الوقت: ${tm}</td>`:''}</tr></table>`;
+  const two=(a,b)=>`<table class="two"><tr><td>${a}</td><td>${b}</td></tr></table>`;
+  const z=x=>x||'',acc=D.acc||[],esc=x=>String(x??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const p1=`<div class="page">${head('تقرير الباصات – الذهاب')}
+  ${sh('إحصائية الباصات المسجلة في النظام',false)}
+  ${tbl(['البيان','العدد'],[['باصات البصرة',v('reg_b')],['باصات الأصقاع',v('reg_a')],['المجموع الكلي للباصات المسجلة',z(n('reg_b')+n('reg_a'))]])}
+  ${sh('الباصات المنطلقة قبل يوم الخميس',false)}
+  ${tbl(['البيان','العدد'],[['إجمالي الباصات',v('pre_c')],['عدد الأشخاص',v('pre_p')]])}
+  ${two(sh('إجمالي الباصات والمعزّبين المنطلقين من البصرة',false)+tbl(['البيان','العدد'],[['إجمالي الباصات المنطلقة',v('bc')],['إجمالي المعزّبين المنطلقين',v('bp')]]),
+        sh('حركة باصات محافظة البصرة')+tbl(['نقطة المتابعة','العدد','النسبة'],pt(BAS,'reg_b')))}
+  ${two(sh('إجمالي الباصات والمعزّبين المنطلقين من الأصقاع',false)+tbl(['البيان','العدد'],[['إجمالي الباصات المنطلقة',v('ac')],['إجمالي المعزّبين المنطلقين',v('ap')]]),
+        sh('حركة باصات الأصقاع')+tbl(['نقطة المتابعة','العدد','النسبة'],pt(ASF,'reg_a')))}</div>`;
+  const p2=`<div class="page" id="p2">${head('تقرير الباصات – العودة')}
+  ${sh('موقف عودة الباصات – البصرة')}${tbl(['البيان','العدد','النسبة'],pt(RET,'reg_b'))}${sh('موقف عودة الباصات إلى الأصقاع')}${tbl(['البيان','العدد','النسبة'],pt(RETA,'reg_a'))}
+  ${sh('الحوادث إن وجدت',false)}${tbl(['م','الوقت','نوع الحادث','المكان','الحالة'],acc.length?acc.map((x,i)=>[i+1,esc(x.t),esc(x.ty),esc(x.pl),esc(x.st)]):[['','','لا توجد حوادث','','']])}<p style="font-size:12px;margin:6px 0 0">عدد الحوادث: ${acc.length}</p>
+  <p style="margin-top:20px;font-size:13px">ملاحظات: ${v('nt')||'______________________________________'}</p></div>`;
+  return p1+p2;
+}
+function showReport(rec,isArch){
+  VIEW=rec;inArch=isArch;$('rep').innerHTML=render(rec);
+  const f=fmt(rec.ts);
+  const bn=$('banner');
+  bn.classList.toggle('hide',false);
+  bn.innerHTML=rec.empty?'لا يوجد تقرير محفوظ بعد. اضغط "تحديث التقرير" لإدخال البيانات.':'<div>'+(isArch?'نسخة من الأرشيف: ':'آخر تحديث: ')+'<bdi>'+f.date+' – '+f.time+'</bdi></div><div class="mini">بواسطة '+rec.by+'</div>';
+  $('repBar').innerHTML=isArch
+   ?`<div class="rgrid"><button class="alt" onclick="openArchive()">رجوع</button><button onclick="dlPdf()">PDF</button><button onclick="dlWord()">Word</button></div>`
+   :`<div class="rtop"><span>${user?user.n:''}</span><button class="alt" onclick="logout()">خروج</button></div><button class="rmain" onclick="openForm()">تحديث التقرير</button><div class="rgrid"><button class="alt" onclick="openArchive()">الأرشيف</button><button onclick="dlPdf()">تحميل PDF</button><button onclick="dlWord()">تحميل Word</button></div>`;
+  show('vReport');fit();
+}
+if(!window.showReportOrig){window.addEventListener('resize',()=>fit())}
+function fit(){$('rep').style.zoom=1}
+// عند غياب تقرير
+const _sr=showReport;showReport=function(rec,a){_sr(rec||{data:{},ts:Date.now(),by:'—',empty:true},a)};
+
+/* ===== الأرشيف ===== */
+async function openArchive(){
+  show('vArch');$('archList').innerHTML='جاري التحميل...';
+  let a=[];try{a=await getArchive()}catch(e){}
+  window._arc=a;
+  $('archList').innerHTML=a.length?a.map((r,i)=>{const f=fmt(r.ts);return`<div class="arow"><div><b>${f.date} – ${f.time}</b><div class="mini">بواسطة ${r.by}</div></div><button class="alt" onclick="showReport(window._arc[${i}],true)">عرض</button></div>`}).join(''):'لا توجد تقارير مؤرشفة بعد.';
+}
+
+/* ===== التنزيل ===== */
+const stamp=()=>{const d=new Date(VIEW.ts),p=x=>String(x).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())};
+async function dlPdf(){
+  const el=$('rep');
+  if(!window.html2pdf)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+  const z=el.style.zoom;el.style.zoom=1;el.classList.add('exp');
+  try{await html2pdf().set({margin:0,filename:'transport-report-'+stamp()+'.pdf',image:{type:'jpeg',quality:.95},html2canvas:{scale:2,windowWidth:900},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css'],before:'#p2'}}).from(el).save()}
+  catch(e){alert('تعذر إنشاء PDF')}
+  el.classList.remove('exp');el.style.zoom=z;
+}
+function dlWord(){
+  const css=$('repcss').textContent+'.page{width:auto;min-height:0;border:0;margin:0;padding:0;height:auto}#p2{page-break-before:always}';
+  const html='<html dir="rtl" lang="ar" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:A4;margin:1.2cm}body{font-family:Arial,sans-serif}'+css+'</style></head><body dir="rtl">'+$('rep').innerHTML+'</body></html>';
+  const b=new Blob(['\ufeff'+html],{type:'application/msword'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='transport-report-'+stamp()+'.doc';a.click();
+}
+</script>
+</body>
+</html>
